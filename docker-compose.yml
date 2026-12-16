@@ -1,0 +1,24 @@
+# A pasta do projeto entra no container. Salvar um arquivo recarrega o site.
+services:
+  web:
+    image: node:26.15.0-alpine
+    working_dir: /app
+    init: true
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-3000}:3000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - .:/app:z
+      - web_modules:/app/node_modules
+    environment:
+      FRONTEND_PORT: ${FRONTEND_PORT:-3000}
+      BACKEND_UPSTREAM: ${BACKEND_UPSTREAM:-http://host.docker.internal:8080}
+      VITE_HOST: 0.0.0.0
+      VITE_LISTEN_PORT: "3000"
+      VITE_HMR_CLIENT_PORT: ${FRONTEND_PORT:-3000}
+      CHOKIDAR_USEPOLLING: "true"
+    command: sh scripts/docker-dev.sh
+
+volumes:
+  web_modules:
